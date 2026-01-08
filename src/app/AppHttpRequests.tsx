@@ -1,8 +1,9 @@
 import {type ChangeEvent, type CSSProperties, useEffect, useState} from 'react'
 import Checkbox from '@mui/material/Checkbox'
-import {CreateItemForm} from '@/common/components/CreateItemForm/CreateItemForm'
-import {EditableSpan} from '@/common/components/EditableSpan/EditableSpan'
+import {CreateItemForm, EditableSpan} from '@/common/components'
 import axios from "axios";
+import {BaseResponse} from "@/common/types";
+import {instance} from "@/common/instance/instance.ts";
 
 
 export type Todolist = {
@@ -14,23 +15,6 @@ export type Todolist = {
 }
 
 
-export type FieldError = {
-    error: string
-    message: string
-}
-
-type CreateTodolistResponse = {
-    data: { item: Todolist }
-    resuntCode: number
-    messages: string[]
-    fieldErrors: FieldError[]
-}
-type DeleteTodolistResponse = {
-    data: { item: Todolist }
-    resuntCode: number
-    messages: string[]
-    fieldErrors: FieldError[]
-}
 
 
 export const AppHttpRequests = () => {
@@ -41,11 +25,7 @@ export const AppHttpRequests = () => {
     const apiKey = '464ac2c7-82f6-4ee7-8568-8d31840b71ec'
 
     const fetchTodolists = () => {
-        return axios.get<Todolist[]>('https://social-network.samuraijs.com/api/1.1/todo-lists', {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            }
-        }).then((response) => {
+        return instance.get<Todolist[]>('/todo-lists').then((response) => {
             console.log(response)
             return response
         })
@@ -59,12 +39,7 @@ export const AppHttpRequests = () => {
 
 
     const createTodolist = (title: string) => {
-        axios.post<CreateTodolistResponse>('https://social-network.samuraijs.com/api/1.1/todo-lists', {title}, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'API-KEY': apiKey
-            }
-        }).then(res => {
+        instance.post<BaseResponse<{}>>('/todo-lists', {title}, ).then(res => {
             const newTodolist = res.data.data.item
             setTodolists([newTodolist, ...todolists])
         })
@@ -72,13 +47,8 @@ export const AppHttpRequests = () => {
 
 
     const deleteTodolist = (id: string) => {
-        axios.delete<DeleteTodolistResponse>(`https://social-network.samuraijs.com/api/1.1/todo-lists/${id}`,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    'API-KEY': apiKey
-                }
-            }
+        instance.delete<BaseResponse<{  }>>(`/todo-lists/${id}`,
+
         )
             .then(res => {
                 console.log(res.data)
@@ -90,15 +60,10 @@ export const AppHttpRequests = () => {
     }
 
     const changeTodolistTitle = (id: string, title: string) => {
-        axios.put(
-            `https://social-network.samuraijs.com/api/1.1/todo-lists/${id}`,
+        instance.put<BaseResponse<{}>>(
+            `/todo-lists/${id}`,
             {title},
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    'API-KEY': apiKey
-                }
-            }
+
         ).then(res => {
             console.log(res.data)
             return fetchTodolists()
